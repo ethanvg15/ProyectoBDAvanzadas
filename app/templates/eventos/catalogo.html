@@ -1,62 +1,58 @@
 {% extends "base.html" %}
+{% from "_macros.html" import cat_clase, cat_icono, cat_badge %}
 
 {% block title %}Catálogo de Eventos{% endblock %}
 
+{% block hero %}
+<section class="hero">
+    <span class="chip">🎪 Catálogo</span>
+    <h1>Vive el <span class="g">próximo gran evento</span></h1>
+    <p>Conciertos, conferencias, deportes y teatro. Elige tu categoría y asegura tu entrada en preventa.</p>
+    <form method="GET" action="{{ url_for('eventos.ver_catalogo') }}" class="d-flex flex-wrap gap-2 mt-4">
+        <select name="categoria" id="categoria" class="form-select w-auto" onchange="this.form.submit()">
+            <option value="">Todas las categorías</option>
+            {% for cat in categorias %}
+                <option value="{{ cat }}" {% if cat == categoria_seleccionada %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-neon">Aplicar filtro</button>
+        {% if categoria_seleccionada %}<a href="{{ url_for('eventos.ver_catalogo') }}" class="btn btn-ghost">Quitar filtro</a>{% endif %}
+    </form>
+</section>
+{% endblock %}
+
 {% block content %}
-<div class="row mb-4">
-    <div class="col-md-12">
-        <h2 class="fw-bold mb-3">Catálogo de Eventos Disponibles</h2>
-        
-        <!-- Formulario de Filtrado -->
-        <form method="GET" action="{{ url_for('eventos.ver_catalogo') }}" class="row g-3 align-items-center">
-            <div class="col-auto">
-                <label for="categoria" class="col-form-label fw-bold">Filtrar por Categoría:</label>
-            </div>
-            <div class="col-auto">
-                <select name="categoria" id="categoria" class="form-select">
-                    <option value="">-- Todas las Categorías --</option>
-                    {% for cat in categorias %}
-                        <option value="{{ cat }}" {% if cat == categoria_seleccionada %}selected{% endif %}>{{ cat }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-auto">
-                <button type="submit" class="btn btn-primary">Aplicar Filtro</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Listado de Eventos en Tarjetas Responsivas -->
-<div class="row">
+<div class="row g-4">
     {% for evento in eventos %}
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body d-flex flex-column">
-                    <div class="mb-2">
-                        <span class="badge bg-secondary float-end">{{ evento.categoria }}</span>
-                        <h5 class="card-title fw-bold text-primary">{{ evento.nombre }}</h5>
+        <div class="col-md-6 col-xl-4">
+            <article class="glass evento {{ cat_clase(evento.categoria) }}">
+                <div class="banda"></div>
+                <div class="glass-pad">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="icono">{{ cat_icono(evento.categoria) }}</div>
+                        {{ cat_badge(evento.categoria) }}
                     </div>
-                    <p class="card-text text-muted mb-2">ID Evento: <code>{{ evento.id }}</code></p>
-                    <p class="card-text fw-bold">Precio preventa: ₡{{ "{:,.0f}".format(evento.precio|float) }}</p>
+                    <h5>{{ evento.nombre }}</h5>
+                    <div class="codigo">ID <code>{{ evento.id }}</code></div>
 
-                    <!-- Atributos dinámicos del esquema flexible -->
-                    <ul class="list-unstyled text-small bg-light p-2 rounded">
+                    <div class="precio mt-3">₡{{ "{:,.0f}".format(evento.precio|float) }}<small>precio de preventa</small></div>
+
+                    <div class="atributos">
                         {% for clave, valor in evento.items() %}
                             {% if clave not in ['_id', 'id', 'nombre', 'categoria', 'precio'] %}
-                                <li><strong>{{ clave|replace('_', ' ')|capitalize }}:</strong> {% if valor is iterable and valor is not string %}{{ valor|join(', ') }}{% else %}{{ valor }}{% endif %}</li>
+                                <span class="pill"><b>{{ clave|replace('_', ' ')|capitalize }}:</b> {% if valor is iterable and valor is not string %}{{ valor|join(', ') }}{% else %}{{ valor }}{% endif %}</span>
                             {% endif %}
                         {% endfor %}
-                    </ul>
-
-                    
+                    </div>
                 </div>
-            </div>
+            </article>
         </div>
     {% else %}
         <div class="col-12">
-            <div class="alert alert-warning text-center">
-                No hay eventos disponibles en este momento. Cargue eventos desde el panel de Administración.
+            <div class="glass vacio">
+                <div class="big">🎪</div>
+                <h4 class="text-white">No hay eventos todavía</h4>
+                <p>Cargue el archivo JSON desde <a href="{{ url_for('eventos.cargar_inicial') }}">Carga inicial</a>.</p>
             </div>
         </div>
     {% endfor %}

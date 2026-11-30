@@ -1,34 +1,35 @@
 {% extends "base.html" %}
+{% from "_macros.html" import cat_clase, cat_icono, cat_badge %}
 
 {% block title %}Preventas Abiertas{% endblock %}
 
-{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="fw-bold mb-0">Preventas Abiertas</h2>
-    <a href="{{ url_for('preventas.preventas_activas') }}" class="btn btn-outline-primary btn-sm">Actualizar</a>
-</div>
+{% block hero %}
+<section class="hero d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <span class="chip">🔥 En vivo</span>
+        <h1>Preventas <span class="g">abiertas</span></h1>
+        <p>Datos en tiempo real desde Redis: entradas restantes y tiempo para que venza.</p>
+    </div>
+    <a href="{{ url_for('preventas.preventas_activas') }}" class="btn btn-ghost">🔄 Actualizar</a>
+</section>
+{% endblock %}
 
+{% block content %}
 {% if preventas %}
-<div class="card shadow border-0">
+<div class="glass glass-pad pt-3">
     <div class="table-responsive">
-        <table class="table table-striped align-middle mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>Evento</th>
-                    <th>Categoría</th>
-                    <th class="text-center">Entradas disponibles</th>
-                    <th>Vence en</th>
-                </tr>
+        <table class="tabla">
+            <thead>
+                <tr><th>Evento</th><th>Categoría</th><th class="text-center">Entradas disponibles</th><th>Vence en</th></tr>
             </thead>
             <tbody>
                 {% for p in preventas %}
                 <tr>
-                    <td class="fw-bold">{{ p.nombre }}</td>
-                    <td><span class="badge bg-secondary">{{ p.categoria }}</span></td>
-                    <td class="text-center">
-                        {{ p.entradas_disponibles }} entrada{{ '' if p.entradas_disponibles == 1 else 's' }}
-                    </td>
-                    <td>{{ p.tiempo_restante }}</td>
+                    <td class="fw-bold fs-5">{{ cat_icono(p.categoria) }} {{ p.nombre }}</td>
+                    <td>{{ cat_badge(p.categoria) }}</td>
+                    <td class="text-center"><span class="num">{{ p.entradas_disponibles }}</span>
+                        <div class="text-secondary small">entrada{{ '' if p.entradas_disponibles == 1 else 's' }}</div></td>
+                    <td><span class="tiempo">⏳ {{ p.tiempo_restante }}</span></td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -36,8 +37,10 @@
     </div>
 </div>
 {% else %}
-<div class="alert alert-info">
-    No hay preventas abiertas en este momento.
+<div class="glass vacio">
+    <div class="big">😴</div>
+    <h4 class="text-white">No hay preventas abiertas</h4>
+    <p>Un administrador puede abrir una en <a href="{{ url_for('preventas.abrir_preventa') }}">Abrir preventa</a>.</p>
 </div>
 {% endif %}
 {% endblock %}

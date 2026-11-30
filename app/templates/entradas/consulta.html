@@ -1,30 +1,43 @@
 {% extends "base.html" %}
+{% from "_macros.html" import cat_clase, cat_icono, cat_badge %}
 
 {% block title %}Consultar Entradas{% endblock %}
 
+{% block hero %}
+<section class="hero d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <span class="chip">📊 Reporte</span>
+        <h1>Entradas por <span class="g">categoría</span></h1>
+        <p>Totales calculados con una agregación de MongoDB.</p>
+    </div>
+    <a href="{{ url_for('entradas.consultar_entradas') }}" class="btn btn-ghost">🔄 Actualizar</a>
+</section>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="fw-bold mb-0">Entradas adquiridas por categoría</h2>
-    <a href="{{ url_for('entradas.consultar_entradas') }}" class="btn btn-outline-primary btn-sm">Actualizar</a>
+{% if filas %}
+{% set total = filas|sum(attribute='total') %}
+{% set mx = (filas|map(attribute='total')|max) or 1 %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-4"><div class="glass stat"><div class="l">Entradas vendidas</div><div class="v">{{ total }}</div></div></div>
+    <div class="col-sm-6 col-lg-4"><div class="glass stat"><div class="l">Categorías</div><div class="v">{{ filas|length }}</div></div></div>
+    <div class="col-sm-12 col-lg-4"><div class="glass stat"><div class="l">Categoría líder</div>
+        <div class="v fs-4 pt-1">{% set top = filas|sort(attribute='total', reverse=true)|first %}{% if top.total > 0 %}{{ cat_icono(top.categoria) }} {{ top.categoria }}{% else %}—{% endif %}</div></div></div>
 </div>
 
-{% if filas %}
-<div class="card shadow border-0">
+<div class="glass glass-pad pt-3">
     <div class="table-responsive">
-        <table class="table table-striped align-middle mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>Categoría</th>
-                    <th class="text-center">Total entradas obtenidas</th>
-                    <th class="text-center"># Clientes distintos</th>
-                </tr>
+        <table class="tabla">
+            <thead>
+                <tr><th>Categoría</th><th class="text-center">Total entradas obtenidas</th><th class="text-center"># Clientes distintos</th><th style="width:25%"></th></tr>
             </thead>
             <tbody>
                 {% for f in filas %}
-                <tr>
-                    <td class="fw-bold">{{ f.categoria }}</td>
-                    <td class="text-center">{{ f.total }}</td>
-                    <td class="text-center">{{ f.clientes }}</td>
+                <tr class="{{ cat_clase(f.categoria) }}">
+                    <td class="fw-bold fs-5">{{ cat_icono(f.categoria) }} {{ f.categoria }}</td>
+                    <td class="text-center"><span class="num">{{ f.total }}</span></td>
+                    <td class="text-center"><span class="num">{{ f.clientes }}</span></td>
+                    <td><div class="barra"><i style="width:{{ (f.total / mx * 100)|round|int }}%"></i></div></td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -32,9 +45,10 @@
     </div>
 </div>
 {% else %}
-<div class="alert alert-warning">
-    Todavía no hay categorías: el catálogo está vacío. Cargue los eventos en
-    <a href="{{ url_for('eventos.cargar_inicial') }}">Carga Inicial</a>.
+<div class="glass vacio">
+    <div class="big">📭</div>
+    <p>Todavía no hay categorías: el catálogo está vacío. Cargue los eventos en
+       <a href="{{ url_for('eventos.cargar_inicial') }}">Carga inicial</a>.</p>
 </div>
 {% endif %}
 {% endblock %}

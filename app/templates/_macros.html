@@ -1,0 +1,13 @@
+{% macro cat_clase(c) -%}
+{%- set k = (c or '')|lower -%}
+{%- if 'concierto' in k %}cat-conciertos{% elif 'conferencia' in k %}cat-conferencias{% elif 'deporte' in k %}cat-deportes{% elif 'teatro' in k %}cat-teatro{% else %}cat-otra{% endif -%}
+{%- endmacro %}
+
+{% macro cat_icono(c) -%}
+{%- set k = (c or '')|lower -%}
+{%- if 'concierto' in k %}🎤{% elif 'conferencia' in k %}💡{% elif 'deporte' in k %}⚽{% elif 'teatro' in k %}🎭{% else %}🎟️{% endif -%}
+{%- endmacro %}
+
+{% macro cat_badge(c) -%}
+<span class="cat-badge {{ cat_clase(c) }}">{{ cat_icono(c) }} {{ c }}</span>
+{%- endmacro %}
